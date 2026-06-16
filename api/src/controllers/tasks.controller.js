@@ -24,7 +24,10 @@ export const getTaskById = async (req, res, next) => {
 
 export const getTasks = async (req, res, next) => {
   try {
-    const tasks = await prisma.task.findMany();
+    const { q } = req.query;
+    const tasks = await prisma.task.findMany({
+      where: q ? { title: { contains: q } } : {},
+    });
 
     res
       .status(200)
