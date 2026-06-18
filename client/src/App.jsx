@@ -14,12 +14,19 @@ function App() {
   const [tasks, setTasks] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
-  
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   useEffect(() => {
     async function loadTasks() {
       try {
         setLoading(true);
-        const tasks = await getTasks();
+        const tasks = await getTasks(debouncedSearch || undefined);
         setTasks(tasks);
       } catch (error) {
         setError(error.message);
@@ -28,11 +35,7 @@ function App() {
       }
     }
     loadTasks();
-  }, []);
-
-  if (loading) {
-    return <div>Loading...</div>;
-  }
+  }, [debouncedSearch]);
 
   if (error) {
     return <div>Error: {error}</div>;
@@ -59,14 +62,28 @@ function App() {
   return (
     <>
       <h1 className={styles.title}>My awesome todo list</h1>
-      
+
       <TaskForm key={task?.id} task={task} setTasks={setTasks} />
 
-      <TaskList>
-        {tasks.map((task) => (
-          <TaskItem key={task.id} task={task} onEdit={handleEdit} onDelete={handleDelete} onCancel={handleCancel} />
-        ))}
-      </TaskList>
+      <input
+        className={styles.search}
+        type="search"
+        placeholder="Rechercher par titre..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+
+      {loading ? (
+        <div className={styles.empty}>Chargement...</div>
+      ) : tasks.length === 0 ? (
+        <div className={styles.empty}>Aucune tâche trouvée.</div>
+      ) : (
+        <TaskList>
+          {tasks.map((task) => (
+            <TaskItem key={task.id} task={task} onEdit={handleEdit} onDelete={handleDelete} onCancel={handleCancel} />
+          ))}
+        </TaskList>
+      )}
     </>
   )
 }

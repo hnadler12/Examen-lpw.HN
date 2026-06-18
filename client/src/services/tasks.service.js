@@ -1,7 +1,9 @@
 const API_URL = `${import.meta.env.VITE_API_URL}/tasks`;
+// transf requete HTTP vers serveur
 
-export const getTasks = async () => {
-  const response = await fetch(API_URL);
+export const getTasks = async (q) => {
+  const url = q ? `${API_URL}?q=${encodeURIComponent(q)}` : API_URL;
+  const response = await fetch(url);
 
   if (!response.ok) {
     throw new Error('Failed to fetch tasks');
